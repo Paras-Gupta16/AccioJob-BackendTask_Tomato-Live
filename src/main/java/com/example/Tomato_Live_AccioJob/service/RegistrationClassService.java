@@ -1,5 +1,7 @@
 package com.example.Tomato_Live_AccioJob.service;
 
+import com.example.Tomato_Live_AccioJob.dto.RegistrationRequest;
+import com.example.Tomato_Live_AccioJob.dto.RegistrationResponse;
 import com.example.Tomato_Live_AccioJob.entity.RegistrationClass;
 import com.example.Tomato_Live_AccioJob.repository.RegistrationClass_Interface;
 import org.slf4j.Logger;
@@ -19,14 +21,32 @@ public class RegistrationClassService {
 
     private static final Logger log = LoggerFactory.getLogger(RegistrationClassService.class);
 
-    public String addUser(RegistrationClass userDetails) throws Exception {
-        if(userDetails==null){
-            throw new Exception("Data can't be null");
+    public RegistrationResponse addUser(RegistrationRequest request) throws Exception {
+
+        if(registrationClassInterface.existsByEmail(request.getEmail())){
+            throw new Exception("Email already exist");
         }
-        String hashedPassword  = passwordEncoder.encode(userDetails.getPassword());
-        userDetails.setPassword(hashedPassword);
-        log.info("User added: "+userDetails.getName()+" "+userDetails.getTimeStamp());
-        registrationClassInterface.save(userDetails);
-        return "User saved Successfully";
+
+        if(registrationClassInterface.existsByPhoneNo(request.getPhoneNo())){
+            throw new Exception("Phone no already exist");
+        }
+
+        RegistrationClass user = new RegistrationClass();
+        user.setName(request.getName());
+        user.setEmail(request.getEmail());
+        user.setPhoneNo(request.getPhoneNo());
+
+        user.setStatus("Active");
+        user.setRole("Customer");
+
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+
+        RegistrationClass savedUser = registrationClassInterface.save(user);
+
+        log.info("User saved:"+"User email:"+savedUser.getEmail());
+        return new RegistrationResponse("User saved successful",
+                savedUser.getName(),
+                savedUser.getEmail());
     }
+
 }

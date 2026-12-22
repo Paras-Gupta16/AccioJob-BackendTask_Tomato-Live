@@ -22,6 +22,8 @@ public class RegistrationClass {
 
     private String name;
     private String password;
+    private String phoneNo;
+    private String email;
     private String role;
     private String status;
     private Instant timeStamp;

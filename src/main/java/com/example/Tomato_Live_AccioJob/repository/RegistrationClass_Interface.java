@@ -5,4 +5,8 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 
 
 public interface RegistrationClass_Interface extends MongoRepository<RegistrationClass,String> {
+
+    boolean existsByEmail(String email);
+
+    boolean existsByPhoneNo(String phoneNo);
 }
