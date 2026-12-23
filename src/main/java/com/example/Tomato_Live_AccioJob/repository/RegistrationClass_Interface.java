@@ -9,4 +9,8 @@ public interface RegistrationClass_Interface extends MongoRepository<Registratio
     boolean existsByEmail(String email);
 
     boolean existsByPhoneNo(String phoneNo);
+
+    RegistrationClass findByEmail(String email);
+
+    boolean existsByRole(String role);
 }

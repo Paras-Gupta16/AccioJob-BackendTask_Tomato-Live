@@ -3,6 +3,7 @@ target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+src/main/java/com/example/Tomato_Live_AccioJob/constraints/
 
 ### STS ###
 .apt_generated

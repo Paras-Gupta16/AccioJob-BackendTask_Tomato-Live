@@ -2,6 +2,7 @@ package com.example.Tomato_Live_AccioJob.controller;
 
 import java.time.Instant;
 
+import com.example.Tomato_Live_AccioJob.entity.Role;
 import com.example.Tomato_Live_AccioJob.dto.RegistrationRequest;
 import com.example.Tomato_Live_AccioJob.dto.RegistrationResponse;
 import com.example.Tomato_Live_AccioJob.service.RegistrationClassService;
@@ -28,9 +29,28 @@ public class RegistrationController {
     private static final Logger log = LoggerFactory.getLogger(RegistrationController.class);
 
     @PostMapping("/customer/register")
-    public ResponseEntity<RegistrationResponse> register(@Valid @RequestBody RegistrationRequest request) throws Exception {
-
-        RegistrationResponse response = registrationClassService.addUser(request);
+    public ResponseEntity<RegistrationResponse> registerCustomer(@Valid @RequestBody RegistrationRequest request) {
+        RegistrationResponse response = registrationClassService.addUser(request, Role.CUSTOMER);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
+
+    @PostMapping("/restaurant/register")
+    public ResponseEntity<RegistrationResponse> registerRestaurant(@Valid @RequestBody RegistrationRequest request) {
+        RegistrationResponse response = registrationClassService.addUser(request, Role.RESTAURANT);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/rider/register")
+    public ResponseEntity<RegistrationResponse> registerRider(@Valid @RequestBody RegistrationRequest request) {
+        RegistrationResponse response = registrationClassService.addUser(request, Role.RIDER);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/admin/register")
+    public ResponseEntity<RegistrationResponse> registerAdmin(@Valid @RequestBody RegistrationRequest request) {
+        RegistrationResponse response = registrationClassService.addUser(request, Role.ADMIN);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+
 }
