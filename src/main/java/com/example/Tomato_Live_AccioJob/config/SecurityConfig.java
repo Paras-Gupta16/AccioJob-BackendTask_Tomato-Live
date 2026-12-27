@@ -2,6 +2,7 @@ package com.example.Tomato_Live_AccioJob.config;
 
 import com.example.Tomato_Live_AccioJob.components.CustomAuthenticationManger;
 import com.example.Tomato_Live_AccioJob.filter.JWTTokenValidationFilter;
+import com.example.Tomato_Live_AccioJob.filter.RedisRateLimitingFilter;
 import com.example.Tomato_Live_AccioJob.service.JWTService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,10 +23,14 @@ public class SecurityConfig {
 
     private final JWTService jwtService;
     private final CustomAuthenticationManger authenticationProvider;
+    private final RedisRateLimitingFilter redisRateLimitingFilter;
 
-    public SecurityConfig(JWTService jwtService, @Lazy CustomAuthenticationManger authenticationProvider) {
+    public SecurityConfig(JWTService jwtService,
+                          @Lazy CustomAuthenticationManger authenticationProvider,
+                          RedisRateLimitingFilter redisRateLimitingFilter) {
         this.jwtService = jwtService;
         this.authenticationProvider = authenticationProvider;
+        this.redisRateLimitingFilter = redisRateLimitingFilter;
     }
 
     @Bean
@@ -43,19 +48,24 @@ public class SecurityConfig {
         httpSecurity.authenticationProvider(authenticationProvider);
         httpSecurity.authorizeHttpRequests(request -> request
                 .requestMatchers(
+                        "/actuator/health",
+                        "/actuator/health/**",
+                        "/actuator/info",
                         "/app/customer/register",
                         "/app/restaurant/register",
                         "/app/rider/register",
-                        "/app/admin/register",
+                        "/app/admin/bootstrap",
                         "/app/api/login"
                 ).permitAll()
                 .requestMatchers("/app/customer/**").hasRole("CUSTOMER")
                 .requestMatchers("/app/restaurant/**").hasRole("RESTAURANT")
                 .requestMatchers("/app/rider/**").hasRole("RIDER")
                 .requestMatchers("/app/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/orders/**").authenticated()
                 .anyRequest().authenticated());
         httpSecurity.csrf(AbstractHttpConfigurer::disable);
 
+        httpSecurity.addFilterBefore(redisRateLimitingFilter, BasicAuthenticationFilter.class);
         httpSecurity.addFilterBefore(new JWTTokenValidationFilter(jwtService), BasicAuthenticationFilter.class);
         return httpSecurity.build();
     }

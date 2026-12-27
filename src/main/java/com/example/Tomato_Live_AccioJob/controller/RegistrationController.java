@@ -11,6 +11,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,9 +24,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class RegistrationController {
 
     private final RegistrationClassService registrationClassService;
+    private final String adminBootstrapToken;
 
-    public RegistrationController(RegistrationClassService registrationClassService) {
+    public RegistrationController(RegistrationClassService registrationClassService,
+                                  @Value("${app.admin.bootstrap-token:}") String adminBootstrapToken) {
         this.registrationClassService = registrationClassService;
+        this.adminBootstrapToken = adminBootstrapToken;
     }
 
     private static final Logger log = LoggerFactory.getLogger(RegistrationController.class);
@@ -46,8 +52,16 @@ public class RegistrationController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @PostMapping("/admin/register")
-    public ResponseEntity<RegistrationResponse> registerAdmin(@Valid @RequestBody RegistrationRequest request) {
+    @PostMapping("/admin/bootstrap")
+    public ResponseEntity<RegistrationResponse> bootstrapAdmin(
+            @Valid @RequestBody RegistrationRequest request,
+            @RequestHeader("X-Admin-Bootstrap-Token") String suppliedToken) {
+        if (adminBootstrapToken.isBlank()
+                || !java.security.MessageDigest.isEqual(
+                        adminBootstrapToken.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                        suppliedToken.getBytes(java.nio.charset.StandardCharsets.UTF_8))) {
+            throw new AccessDeniedException("Invalid admin bootstrap token");
+        }
         RegistrationResponse response = registrationClassService.addUser(request, Role.ADMIN);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }

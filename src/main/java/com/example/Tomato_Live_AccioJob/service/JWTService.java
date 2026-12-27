@@ -24,8 +24,8 @@ public class JWTService {
     private final Environment env;
 
     private SecretKey secretKey(){
-
-        String secret = env.getProperty(ApplicationConstants.JWT_SECRET_KEY,ApplicationConstants.JWT_SECRET_DEFAULT_VALUE);
+        String secret = env.getProperty("jwt.secret",
+                env.getProperty(ApplicationConstants.JWT_SECRET_KEY, ApplicationConstants.JWT_SECRET_DEFAULT_VALUE));
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
