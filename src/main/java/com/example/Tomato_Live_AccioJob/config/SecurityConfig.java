@@ -16,6 +16,12 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import java.util.Arrays;
+import java.util.List;
 
 @Configuration
 @EnableMethodSecurity
@@ -24,13 +30,16 @@ public class SecurityConfig {
     private final JWTService jwtService;
     private final CustomAuthenticationManger authenticationProvider;
     private final RedisRateLimitingFilter redisRateLimitingFilter;
+    private final String corsOrigins;
 
     public SecurityConfig(JWTService jwtService,
                           @Lazy CustomAuthenticationManger authenticationProvider,
-                          RedisRateLimitingFilter redisRateLimitingFilter) {
+                          RedisRateLimitingFilter redisRateLimitingFilter,
+                          @Value("${app.cors.allowed-origins:http://localhost:5173}") String corsOrigins) {
         this.jwtService = jwtService;
         this.authenticationProvider = authenticationProvider;
         this.redisRateLimitingFilter = redisRateLimitingFilter;
+        this.corsOrigins = corsOrigins;
     }
 
     @Bean
@@ -44,8 +53,22 @@ public class SecurityConfig {
     }
 
     @Bean
+    CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOriginPatterns(Arrays.stream(corsOrigins.split(","))
+                .map(String::trim).filter(origin -> !origin.isBlank()).toList());
+        configuration.setAllowedMethods(List.of("GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setExposedHeaders(List.of("Authorization"));
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
+
+    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception{
         httpSecurity.authenticationProvider(authenticationProvider);
+        httpSecurity.cors(cors -> {});
         httpSecurity.authorizeHttpRequests(request -> request
                 .requestMatchers(
                         "/actuator/health",
