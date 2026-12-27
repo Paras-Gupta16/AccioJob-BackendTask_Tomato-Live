@@ -1,8 +1,10 @@
 package com.example.Tomato_Live_AccioJob.order.domain;
 
 public enum OrderStatus {
-    CREATED,
+    PLACED,
+    READY,
     ACCEPTED,
+    CREATED,
     PREPARING,
     READY_FOR_PICKUP,
     PICKED_UP,

@@ -24,6 +24,8 @@ public class Order {
     private List<String> items = new ArrayList<>();
     private BigDecimal totalAmount;
     private OrderStatus status = OrderStatus.CREATED;
+    private boolean paid;
+    private String paymentEventId;
     private Instant createdAt;
     private Instant updatedAt;
     @Version

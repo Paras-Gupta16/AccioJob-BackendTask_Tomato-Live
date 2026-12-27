@@ -39,6 +39,10 @@ public class OrderService {
         String redisKey = null;
         if (idempotencyKey != null && !idempotencyKey.isBlank()) {
             redisKey = "order:idempotency:" + authentication.getName() + ":" + idempotencyKey;
+            String existingId = redis.opsForValue().get(redisKey);
+            if (existingId != null && !"PROCESSING".equals(existingId)) {
+                return orders.findById(existingId).orElseThrow();
+            }
             Boolean acquired = redis.opsForValue().setIfAbsent(redisKey, "PROCESSING", Duration.ofHours(24));
             if (!Boolean.TRUE.equals(acquired)) {
                 throw new IllegalStateException("Order request is already being processed or has already completed");
@@ -50,7 +54,7 @@ public class OrderService {
         order.setRestaurantId(request.restaurantId());
         order.setItems(request.items());
         order.setTotalAmount(request.totalAmount());
-        order.setStatus(OrderStatus.CREATED);
+        order.setStatus(OrderStatus.PLACED);
         Instant now = Instant.now();
         order.setCreatedAt(now);
         order.setUpdatedAt(now);

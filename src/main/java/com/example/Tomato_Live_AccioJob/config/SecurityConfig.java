@@ -55,7 +55,8 @@ public class SecurityConfig {
                         "/app/restaurant/register",
                         "/app/rider/register",
                         "/app/admin/bootstrap",
-                        "/app/api/login"
+                        "/app/api/login",
+                        "/api/payments/webhook"
                 ).permitAll()
                 .requestMatchers("/app/customer/**").hasRole("CUSTOMER")
                 .requestMatchers("/app/restaurant/**").hasRole("RESTAURANT")

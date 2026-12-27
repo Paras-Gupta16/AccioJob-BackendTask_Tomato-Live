@@ -1,4 +1,16 @@
 services:
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok' | grep 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   redis:
     image: redis:7-alpine
     command: redis-server --appendonly yes
@@ -36,5 +48,6 @@ services:
       retries: 30
 
 volumes:
+  mongo-data:
   redis-data:
   redpanda-data:
